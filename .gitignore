@@ -1,0 +1,3 @@
+toolchain/**
+main.elf
+Main.map

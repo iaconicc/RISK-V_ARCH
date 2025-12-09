@@ -1,6 +1,5 @@
-#include <stdint.h>
+#include "tile_sprite.h"
 
-#define COLOUR(r, g, b) (uint32_t)(0xFFu << 24) | ((uint32_t)((r) & 0xFFu) << 16) | ((uint32_t)((g) & 0xFFu) << 8) | ((uint32_t)((b) & 0xFFu))
 #define CLEAR_COLOUR COLOUR(255, 0, 0)
 
 #define VGA_MODE_REGISTER_ADDRESS 0x400000
@@ -170,43 +169,71 @@ void puts_(char *string, int len)
     volatile uint32_t *control_register = (volatile uint32_t *)JTAG_UART_CONTROL_REGISTER;
     volatile uint32_t *data_register = (volatile uint32_t *)JTAG_UART_DATA_REGISTER;
 
-    if(JTAG_UART_CONTROL_AVAILABLE_WRITE_SPACE(*control_register) >= len){
-        for(int i = 0; i < len; i++){
-            *data_register = (char) string[i];
+    if (JTAG_UART_CONTROL_AVAILABLE_WRITE_SPACE(*control_register) >= len)
+    {
+        for (int i = 0; i < len; i++)
+        {
+            *data_register = (char)string[i];
         }
     }
 }
 
 #define puts(s) puts_(s, sizeof(s))
 
-const uint32_t colourPalette[] = {
-    COLOUR(156,74,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),
-    COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),
-    COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),
-    COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),
-    COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),
-    COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),
-    COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),
-    COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),COLOUR(0,0,0),
+const uint8_t tileMap[15][20] = {
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0},
+    {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 };
 
-const uint8_t tileMap[20][15] = {
-    {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0},
-    {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
+typedef struct {const uint8_t (*indexList) [16];}tile;
+
+const tile tiles[] = {
+ {brick_tile},
+ {sky_tile},
 };
+
+void draw_player(int tileX, int tileY)
+{
+    for (int y = 0; y < 16; y++)
+    {
+        int screenY = tileY * 16 + y;
+        for (int x = 0; x < 16; x++)
+        {
+            uint8_t index = player_model[y][x];
+            if (index != 255)
+                set_pixel((tileX * 16) + x, screenY, colourPalette[index]);
+        }
+    }
+}
+
+void draw_tile(int tileX, int tileY, int tileIndex){
+    for (int y = 0; y < 16; y++)
+    {
+        int screenY = tileY * 16 + y;
+        for (int x = 0; x < 16; x++)
+        {
+            uint8_t index = tiles[tileIndex].indexList[y][x];
+            if (index != 255){
+                set_pixel((tileX * 16) + x, screenY, colourPalette[index]);
+            }else{
+                set_pixel((tileX * 16) + x, screenY, COLOUR(255,255,255));
+            }
+        }
+    }
+}
 
 // lets try to make a tile grid game we will assume 320x240 mode
 // assuming 16x16 tile size this means 20 tiles by 15 tiles
@@ -214,13 +241,15 @@ void main()
 {
     set_vga_mode(VGA_32_BIT_320x240_MODE);
     puts("Loading Please Wait...\n");
-    sizeof(tileMap);
-
+    
     for (int x = 0; x < 20; x++)
     {
         for (int y = 0; y < 15; y++)
         {
-            draw_rectangle_fill(x * 16, y * 16, 16, 16, colourPalette[tileMap[x][y]]);
+            draw_tile(x, y, tileMap[y][x]);
         }
     }
+
+    puts("finished drawing map, drawing in player...\n");
+    draw_player(10, 7);
 }
